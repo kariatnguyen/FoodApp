@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <title>Food Store</title>
+    <style>
+        .cart-container {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        /* Biểu tượng giỏ hàng */
+        .cart-icon {
+            font-size: 24px; /* Tăng kích thước biểu tượng */
+            margin-top: -10px;
+            color: #fdfdfd;
+            transition: transform 0.3s ease; /* Thêm hiệu ứng zoom khi hover */
+        }
+
+        /* Thêm hiệu ứng zoom vào biểu tượng giỏ hàng khi hover */
+        .cart-container:hover .cart-icon {
+            transform: scale(1.1); /* Tăng kích thước khi hover */
+        }
+
+        /* Số lượng sản phẩm trong giỏ hàng */
+        .cart-count {
+            position: absolute;
+            top: -14px;
+            right: -9px;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2); /* Thêm bóng mờ */
+            display: flex;
+            align-items: center;
+            justify-content: center; /* Căn giữa số lượng trong vòng tròn */
+            transition: background-color 0.3s ease; /* Thêm hiệu ứng chuyển màu khi hover */
+        }
+
+        /* Thêm hiệu ứng thay đổi màu khi hover */
+        .cart-container:hover .cart-count {
+            background-color: #ff6347; /* Màu đỏ tươi khi hover */
+        }
+        .slider-container {
+            width: 96%; /* Điều chỉnh chiều rộng trong khoảng 95-97% */
+            max-width: 1200px;
+            overflow: hidden;
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        .slider {
+            display: flex;
+            transition: transform 0.8s ease-in-out;
+        }
+        .banner {
+            min-width: 100%;
+            height: 400px;
+            background-size: cover;
+            background-position: center;
+        }
+        .dots {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0.5;
+            cursor: pointer;
+            transition: opacity 0.5s;
+        }
+        .dot.active { opacity: 1; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- Header -->
+    <header class="bg-orange-500 text-white p-4 flex justify-between items-center">
+        <h1 class="text-2xl font-bold">Food Store</h1>
+        <input type="text" placeholder="Search..." class="p-2 rounded-lg text-black" style="width: 25rem;">
+        <nav>
+            <ul class="flex space-x-4">
+                <li><a href="{{ url_for('user.index') }}" class="hover:underline">Home</a></li>
+                <li><a href="/products" class="hover:underline">Products</a></li>
+                <li><a href="/contact" class="hover:underline">Contact</a></li>
+                <li><a href="/voucher" class="hover:underline">Voucher</a></li>
+                {% if session['LogUser'] %}
+                <li><a href="#" class="hover:underline">Hi, {{ session['LogFullname'] }}</a></li>
+                <li>
+                    <a href="/cart" class="hover:underline">
+                        <div class="cart-container">
+                            <div class="cart-icon">
+                                <i class="fas fa-shopping-cart"></i> <!-- Biểu tượng giỏ hàng sử dụng FontAwesome -->
+                            </div>
+                            <div class="cart-count">{{ total_cart }}</div>
+                        </div>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('user.logout') }}">
+                        <i class="fas fa-sign-out-alt" style="font-size: 22px;"></i>
+                    </a>
+                </li>
+                {% else  %}
+                <li>
+                    <a href="{{ url_for('user.login') }}" class="hover:underline">Login</a> /
+                    <a href="/register" class="hover:underline">Register</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container mx-auto px-4 py-10">
+        <h1 class="text-3xl font-bold text-center mb-8">🧾 Order Confirmation</h1>
+    
+        <form method="POST" action="/confirm-order" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+            <!-- BÊN TRÁI: Danh sách sản phẩm -->
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-xl font-semibold mb-4">🛍️ Products</h2>
+                <div class="space-y-4">
+                {% for row in cart %}
+                    <div class="flex items-center gap-4 border p-3 rounded-md">
+                        <img src="https://images.immediate.co.uk/production/volatile/sites/2/2017/08/meatballpanbake-243bee9.jpg?quality=90&crop=11px,1611px,5026px,4565px&resize=556,505" class="w-16 h-16 object-cover rounded-lg">
+                        <div class="flex-1">
+                            <h3 class="font-semibold">{{ loop.index }}. {{ row.name_product }}</h3>
+                            <p class="text-sm text-gray-600">SL: {{ row.Quantity }} x {{ row.price }} VND</p>
+                        </div>
+                        <div class="font-bold text-red-500 item-total" data-total="{{ row.Quantity | int * row.price | float }}"> {{ row.Quantity | int * row.price | float }} VNĐ </div>                    
+                    </div>
+                {% endfor %}
+                </div>
+                <div class="mt-6 border-t pt-4 flex justify-between text-lg font-semibold">
+                <span>Tổng cộng:</span>
+                <span class="text-red-500" id="grand-total">0.00 VND</span>
+                </div>
+            </div>
+        
+            <!-- BÊN PHẢI: Thông tin thanh toán -->
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-xl font-semibold mb-4">Payment information</h2>
+
+                <!-- danh sách sản phẩm mua -->
+                {% for row in cart %}
+                    <input type="hidden" name="id_Bill[]" value="{{ row['id'] }}">
+                {% endfor %}
+                <input type="hidden" name="codeMethod" id="codeMethod" value="{{ codeMethod }}"/>
+        
+                <div class="mb-4">
+                    <label class="block mb-1 font-medium">Full name</label>
+                    <input type="text" name="fullname" required class="w-full p-2 border rounded-md"/>
+                </div>
+        
+                <div class="mb-4">
+                    <label class="block mb-1 font-medium">Shipping address</label>
+                    <input type="text" name="address" required class="w-full p-2 border rounded-md"/>
+                </div>
+        
+                <div class="mb-4">
+                    <label class="block mb-1 font-medium">Phone number</label>
+                    <input type="tel" name="phone" required class="w-full p-2 border rounded-md"/>
+                </div>
+
+                <!-- Chọn voucher -->
+                <div class="mt-6">
+                    <label for="voucher" class="block font-semibold mb-1">Select Voucher:</label>
+                    <select id="voucher-select" class="w-full border p-2 rounded-md" name='selt_voucher'>
+                        <option value="0">-- Không áp dụng --</option>
+                        {% for row in voucher %}
+                        <option value="{{ row['sale'] }}">{{ row['name'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+  
+        
+                <div class="mb-4">
+                    <label class="block mb-2 font-medium">Payment method</label>
+                    <select name="payment_method" id="payment-method" class="w-full p-2 border rounded-md">
+                        <option value="cod">Cash on Delivery</option>
+                        <option value="bank">Bank transfer</option>
+                    </select>
+                </div>
+        
+                <!-- QR Code chỉ hiển thị nếu chọn Chuyển khoản -->
+                <div id="bank-transfer-info" class="hidden mt-4 p-4 bg-gray-100 rounded-md border">
+                    <p class="mb-2 text-sm">Scan QR code to pay:</p>
+                    <img src="https://img.vietqr.io/image/bidv-2601673093-compact.png?amount=10&addInfo={{ codeMethod }}&accountName=NGUYEN%20VAN%20HOAN" class="w-56 h-56 mx-auto" alt="QR Code" id="qr-code">
+                    <button type="submit" class="mt-4 w-full bg-green-600 text-white font-semibold py-2 rounded-lg hover:bg-green-700">
+                        Payment Confirmation
+                    </button>
+                </div>
+        
+                <!-- Nút thanh toán mặc định cho COD -->
+                <div id="cod-btn" class="mt-4">
+                    <button type="submit" class="w-full bg-orange-500 text-white font-semibold py-2 rounded-lg hover:bg-orange-600">
+                        Order
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <script>
+        document.getElementById('payment-method').addEventListener('change', function () {
+            const method = this.value;
+            const qr = document.getElementById('bank-transfer-info');
+            const codBtn = document.getElementById('cod-btn');
+
+            if (method === 'bank') {
+            qr.classList.remove('hidden');
+            codBtn.classList.add('hidden');
+            } else {
+            qr.classList.add('hidden');
+            codBtn.classList.remove('hidden');
+            }
+        });
+        document.addEventListener("DOMContentLoaded", function () {
+            const totalElements = document.querySelectorAll(".item-total");
+            const grandTotal = document.getElementById("grand-total");
+            const voucherSelect = document.getElementById("voucher-select");
+            const qrImage = document.getElementById("qr-code");
+            const paymentMethod = document.getElementById("payment-method");
+            const codeMethod = document.getElementById("codeMethod").value;
+            const qrContainer = document.getElementById("bank-transfer-info");
+            const codBtn = document.getElementById("cod-btn");
+        
+            function calculateTotal() {
+                let sum = 0;
+        
+                totalElements.forEach(el => {
+                    const val = parseFloat(el.dataset.total);
+                    if (!isNaN(val)) {
+                        sum += val;
+                    }
+                });
+        
+                const voucher = parseFloat(voucherSelect?.value || 0);
+                let finalTotal = sum - voucher;
+                if (finalTotal < 0) finalTotal = 0;
+        
+                // Cập nhật tổng tiền hiển thị
+                grandTotal.textContent = finalTotal.toLocaleString("vi-VN") + " VND";
+        
+                // Cập nhật QR code nếu chọn "bank"
+                if (paymentMethod.value === "bank") {
+                    const qrURL = `https://img.vietqr.io/image/bidv-2601673093-compact.png?amount=${Math.floor(finalTotal)}&addInfo=${codeMethod}&accountName=NGUYEN%20VAN%20HOAN`;
+                    qrImage.src = qrURL;
+                }
+            }
+        
+            // Khi chọn phương thức thanh toán
+            paymentMethod.addEventListener('change', function () {
+                if (this.value === 'bank') {
+                    qrContainer.classList.remove('hidden');
+                    codBtn.classList.add('hidden');
+                } else {
+                    qrContainer.classList.add('hidden');
+                    codBtn.classList.remove('hidden');
+                }
+        
+                calculateTotal(); // cập nhật lại QR code nếu cần
+            });
+        
+            // Khi chọn voucher
+            voucherSelect?.addEventListener("change", calculateTotal);
+        
+            // Tính tổng ban đầu
+            calculateTotal();
+        });
+    </script>
+    
+    <!-- Footer -->
+    <footer class="bg-orange-500 text-white p-4 mt-8 text-center">
+        <p>&copy; 2024 Food Store. All rights reserved.</p>
+    </footer>
+</body>
+</html>

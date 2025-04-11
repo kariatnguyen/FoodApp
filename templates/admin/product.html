@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin - Product Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="fixed top-0 left-0 right-0 bg-orange-500 text-white h-16 flex items-center justify-between px-6 shadow-md z-50">
+    <h1 class="text-2xl font-bold">🍱 Food Store Admin</h1>
+    <div>
+      <span class="mr-4">Xin chào, Admin</span>
+      <a href="/logout" class="hover:underline"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+  </header>
+
+  <!-- Layout -->
+  <div class="flex pt-16">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white shadow-md h-screen sticky top-16">
+      <nav class="flex flex-col p-4 space-y-3 text-orange-600 font-medium">
+        <a href="/admin/dashboard" class="hover:text-orange-800"><i class="fas fa-chart-line mr-2"></i>Dashboard</a>
+        <a href="/admin/products" class="hover:text-orange-800"><i class="fas fa-box mr-2"></i>Product</a>
+        <a href="/admin/cart" class="hover:text-orange-800"><i class="fas fa-shopping-cart mr-2"></i>Cart</a>
+        <a href="/admin/type-product" class="hover:text-orange-800"><i class="fas fa-tags mr-2"></i>Type Product</a>
+        <a href="/admin/voucher" class="hover:text-orange-800"><i class="fas fa-ticket-alt mr-2"></i>Voucher</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-semibold text-orange-600">📦 Quản lý sản phẩm</h2>
+        <button onclick="openModal()" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600">
+          <i class="fas fa-plus mr-1"></i> Thêm sản phẩm
+        </button>
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full bg-white rounded-xl shadow">
+          <thead class="bg-orange-100 text-orange-700">
+            <tr>
+              <th class="px-6 py-3 text-left">Ảnh</th>
+              <th class="px-6 py-3 text-left">Tên</th>
+              <th class="px-6 py-3 text-left">Giá</th>
+              <th class="px-6 py-3 text-left">Mô tả</th>
+              <th class="px-6 py-3 text-left">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody class="text-gray-700">
+            <tr class="border-b hover:bg-orange-50">
+              <td class="px-6 py-4"><img src="https://images.immediate.co.uk/production/volatile/sites/2/2017/08/meatballpanbake-243bee9.jpg?quality=90&crop=11px,1611px,5026px,4565px&resize=556,505" class="w-16 h-16 rounded-lg" /></td>
+              <td class="px-6 py-4">Gà rán cay</td>
+              <td class="px-6 py-4">45,000đ</td>
+              <td class="px-6 py-4">Gà rán giòn cay đặc trưng</td>
+              <td class="px-6 py-4 space-x-2">
+                <button class="text-blue-500 hover:underline">Sửa</button>
+                <button class="text-red-500 hover:underline">Xóa</button>
+              </td>
+            </tr>
+            <!-- Thêm dòng tương tự cho sản phẩm khác -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="addModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-xl w-full max-w-md shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-semibold text-orange-600">Thêm sản phẩm mới</h3>
+        <button onclick="closeModal()" class="text-gray-500 hover:text-gray-800"><i class="fas fa-times"></i></button>
+      </div>
+      <form>
+        <div class="mb-3">
+          <label class="block font-medium mb-1">Tên sản phẩm</label>
+          <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-orange-500" />
+        </div>
+        <div class="mb-3">
+          <label class="block font-medium mb-1">Giá</label>
+          <input type="number" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-orange-500" />
+        </div>
+        <div class="mb-3">
+          <label class="block font-medium mb-1">Mô tả</label>
+          <textarea class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-orange-500"></textarea>
+        </div>
+        <div class="mb-4">
+          <label class="block font-medium mb-1">Hình ảnh</label>
+          <input type="file" class="w-full" />
+        </div>
+        <button type="submit" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 w-full">Thêm</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script>
+    function openModal() {
+      document.getElementById("addModal").classList.remove("hidden");
+      document.getElementById("addModal").classList.add("flex");
+    }
+
+    function closeModal() {
+      document.getElementById("addModal").classList.add("hidden");
+    }
+  </script>
+
+</body>
+</html>
