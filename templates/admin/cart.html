@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin - Đơn hàng</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<!-- Header -->
+<header class="fixed top-0 left-0 right-0 bg-orange-500 text-white h-16 flex items-center justify-between px-6 shadow-md z-50">
+  <h1 class="text-2xl font-bold">🍱 Food Store Admin</h1>
+  <div>
+    <span class="mr-4">Xin chào, Admin</span>
+    <a href="/logout" class="hover:underline"><i class="fas fa-sign-out-alt"></i></a>
+  </div>
+</header>
+
+<!-- Layout -->
+<div class="flex pt-16">
+  <!-- Sidebar -->
+  <aside class="w-64 bg-white shadow-md h-screen sticky top-16">
+    <nav class="flex flex-col p-4 space-y-3 text-orange-600 font-medium">
+      <a href="/admin/dashboard" class="hover:text-orange-800"><i class="fas fa-chart-line mr-2"></i>Dashboard</a>
+      <a href="/admin/products" class="hover:text-orange-800"><i class="fas fa-box mr-2"></i>Product</a>
+      <a href="/admin/cart" class="hover:text-orange-800"><i class="fas fa-shopping-cart mr-2"></i>Cart</a>
+      <a href="/admin/type-product" class="hover:text-orange-800"><i class="fas fa-tags mr-2"></i>Type Product</a>
+      <a href="/admin/voucher" class="hover:text-orange-800"><i class="fas fa-ticket-alt mr-2"></i>Voucher</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 p-6">
+    <h2 class="text-2xl font-semibold text-orange-600 mb-6">🛒 Danh sách đơn hàng</h2>
+    
+    <div class="overflow-x-auto bg-white p-4 rounded-xl shadow">
+      <table class="min-w-full text-left">
+        <thead class="bg-orange-100 text-orange-700">
+          <tr>
+            <th class="px-4 py-2">#</th>
+            <th class="px-4 py-2">SL SP</th>
+            <th class="px-4 py-2">SĐT</th>
+            <th class="px-4 py-2">Địa chỉ</th>
+            <th class="px-4 py-2">Đơn giá</th>
+            <th class="px-4 py-2">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-700">
+          <tr class="border-b hover:bg-orange-50">
+            <td class="px-4 py-3">1</td>
+            <td class="px-4 py-3">3</td>
+            <td class="px-4 py-3">0987654321</td>
+            <td class="px-4 py-3">123 Nguyễn Trãi, Hà Nội</td>
+            <td class="px-4 py-3">150,000đ</td>
+            <td class="px-4 py-3 space-x-2">
+              <button onclick="openDetail()" class="text-blue-600 hover:underline"><i class="fas fa-eye mr-1"></i>Xem</button>
+              <button class="text-green-600 hover:underline"><i class="fas fa-check mr-1"></i>Duyệt</button>
+              <button class="text-red-600 hover:underline"><i class="fas fa-times mr-1"></i>Hủy</button>
+            </td>
+          </tr>
+          <!-- Thêm các đơn hàng khác nếu cần -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Chi tiết đơn hàng -->
+<div id="detailModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+  <div class="bg-white p-6 rounded-xl w-full max-w-lg shadow-xl">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-lg font-semibold text-orange-600">Chi tiết đơn hàng</h3>
+      <button onclick="closeDetail()" class="text-gray-500 hover:text-gray-800"><i class="fas fa-times"></i></button>
+    </div>
+    <table class="w-full text-left border">
+      <thead class="bg-orange-100 text-orange-700">
+        <tr>
+          <th class="px-4 py-2">#</th>
+          <th class="px-4 py-2">Tên sản phẩm</th>
+          <th class="px-4 py-2">Số lượng</th>
+          <th class="px-4 py-2">Giá</th>
+        </tr>
+      </thead>
+      <tbody class="text-gray-700">
+        <tr class="border-t">
+          <td class="px-4 py-2">1</td>
+          <td class="px-4 py-2">Gà rán cay</td>
+          <td class="px-4 py-2">1</td>
+          <td class="px-4 py-2">50,000đ</td>
+        </tr>
+        <tr class="border-t">
+          <td class="px-4 py-2">2</td>
+          <td class="px-4 py-2">Mì xào bò</td>
+          <td class="px-4 py-2">2</td>
+          <td class="px-4 py-2">100,000đ</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Script modal -->
+<script>
+  function openDetail() {
+    document.getElementById("detailModal").classList.remove("hidden");
+    document.getElementById("detailModal").classList.add("flex");
+  }
+
+  function closeDetail() {
+    document.getElementById("detailModal").classList.add("hidden");
+  }
+</script>
+
+</body>
+</html>
