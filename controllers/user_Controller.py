@@ -282,10 +282,10 @@ def cart():
    print(session.get('LogIdUser'))
    total_cart = total_cart_data['total_cart'] if total_cart_data else 0
    total_cart = 9 if total_cart >= 9 else total_cart
-   cart = User.fetch_all(f"SELECT b.*, p.price, p.name_product FROM bill b JOIN products p ON b.id_product = p.id WHERE b.Order_Status = 'cart' AND b.id_account = '{session.get('LogIdUser')}'")
+   cart = User.fetch_all(f"SELECT b.*, p.price, p.name_product, p.img FROM bill b JOIN products p ON b.id_product = p.id WHERE b.Order_Status = 'cart' AND b.id_account = '{session.get('LogIdUser')}'")
    
    if not cart: cart = []
-   order_history = User.fetch_all(f"SELECT b.*, p.price, p.name_product FROM bill b JOIN products p ON b.id_product = p.id WHERE b.Order_Status <> 'cart' AND b.id_account = '{session.get('LogIdUser')}'")
+   order_history = User.fetch_all(f"SELECT b.*, p.price, p.name_product, p.img FROM bill b JOIN products p ON b.id_product = p.id WHERE b.Order_Status <> 'cart' AND b.id_account = '{session.get('LogIdUser')}'")
    return render_template("cart.html", total_cart=total_cart, cart=cart, order_history=order_history)
 
 @user_bp.route('/checkout', methods=['POST'])
@@ -320,7 +320,7 @@ def Checkout():
    total_cart = 9 if total_cart >= 9 else total_cart
 
    cart = User.fetch_all(
-      f"""SELECT b.*, p.price, p.name_product 
+      f"""SELECT b.*, p.price, p.name_product, p.img 
          FROM bill b 
          JOIN products p ON b.id_product = p.id 
          WHERE b.Order_Status = 'cart' 

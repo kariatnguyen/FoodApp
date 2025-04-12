@@ -56,14 +56,24 @@
           <tbody class="text-gray-700">
             {% for row in data_product %}
               <tr class="border-b hover:bg-orange-50">
-                <td class="px-6 py-4"><img src="https://images.immediate.co.uk/production/volatile/sites/2/2017/08/meatballpanbake-243bee9.jpg?quality=90&crop=11px,1611px,5026px,4565px&resize=556,505" class="w-16 h-16 rounded-lg" /></td>
+                <td class="px-6 py-4"><img src="{{ row.img }}" class="w-16 h-16 rounded-lg" /></td>
                 <td class="px-6 py-4">{{ row.name_product }}</td>
                 <td class="px-6 py-4">{{ row.price }}đ</td>
                 <td class="px-6 py-4">{{ row.description }}</td>
                 <td class="px-6 py-4">{{ row.status }}</td>
                 <td class="px-6 py-4 space-x-2">
-                  <a href="/admin/products/edit-status?id={{ row.id }}" class="text-blue-500 hover:underline">Sửa</a>
+                  <a href="/admin/products/edit-status?id={{ row.id }}" class="text-blue-500 hover:underline">Edit Status</a>
                   <a href="/admin/products/delete?id={{ row.id }}" class="text-red-500 hover:underline ml-2">Xóa</a>
+                  <!-- Nút Sửa trong bảng -->
+                  <a href="javascript:void(0)" 
+                  onclick="openEditModal(this)"
+                  data-id="{{ row.id }}"
+                  data-name="{{ row.name_product }}"
+                  data-type="{{ row.type_product_id }}"
+                  data-price="{{ row.price }}"
+                  data-description="{{ row.description }}"
+                  data-image="{{ row.img }}"
+                  class="text-green-600 hover:underline ml-2">Edit</a>
                 </td>
               </tr>
             {% endfor %}
@@ -80,7 +90,7 @@
         <h3 class="text-lg font-semibold text-orange-600">Thêm sản phẩm mới</h3>
         <button onclick="closeModal()" class="text-gray-500 hover:text-gray-800"><i class="fas fa-times"></i></button>
       </div>
-      <form method="POST" action="/products/add">
+      <form method="POST" action="/admin/products/add">
         <div class="mb-3">
           <label class="block font-medium mb-1">Tên sản phẩm</label>
           <input type="text" name="name_product" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-orange-500" />
@@ -122,6 +132,71 @@
       document.getElementById("addModal").classList.add("hidden");
     }
   </script>
+  <!-- Modal chỉnh sửa sản phẩm -->
+  <div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-xl w-full max-w-md shadow-xl overflow-y-auto max-h-[90vh]">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-semibold text-orange-600">Chỉnh sửa sản phẩm</h3>
+        <button onclick="closeEditModal()" class="text-gray-500 hover:text-gray-800"><i class="fas fa-times"></i></button>
+      </div>
+      <form method="POST" action="/admin/products/update">
+        <input type="hidden" name="id" id="edit_id">
+        <div class="mb-3">
+          <label class="block font-medium mb-1">Tên sản phẩm</label>
+          <input type="text" name="name_product" id="edit_name" class="w-full border border-gray-300 rounded-lg px-3 py-2" />
+        </div>
+        <div class="mb-3">
+          <label class="block font-medium mb-1">Loại sản phẩm</label>
+          <select name="type_product" id="edit_type" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            {% for row in data_typeproduct %}
+              <option value="{{ row.id }}">{{ row.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="block font-medium mb-1">Giá</label>
+          <input type="number" name="gia" id="edit_price" class="w-full border border-gray-300 rounded-lg px-3 py-2" />
+        </div>
+        <div class="mb-3">
+          <label class="block font-medium mb-1">Mô tả</label>
+          <textarea name="mota" id="edit_description" class="w-full border border-gray-300 rounded-lg px-3 py-2"></textarea>
+        </div>
+        <div class="mb-4">
+          <label class="block font-medium mb-1">Hình ảnh</label>
+          <input type="text" name="img" id="edit_img" class="w-full border border-gray-300 rounded-lg px-3 py-2" />
+        </div>
+        <button type="submit" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 w-full">Lưu thay đổi</button>
+      </form>
+    </div>
+  </div>
 
+  <!-- JS mở modal và đổ dữ liệu -->
+  <script>
+    function openModal() {
+      document.getElementById("addModal").classList.remove("hidden");
+      document.getElementById("addModal").classList.add("flex");
+    }
+
+    function closeModal() {
+      document.getElementById("addModal").classList.add("hidden");
+    }
+
+    function openEditModal(button) {
+      document.getElementById("edit_id").value = button.getAttribute("data-id");
+      document.getElementById("edit_name").value = button.getAttribute("data-name");
+      document.getElementById("edit_type").value = button.getAttribute("data-type");
+      document.getElementById("edit_price").value = button.getAttribute("data-price");
+      document.getElementById("edit_description").value = button.getAttribute("data-description");
+      document.getElementById("edit_img").value = button.getAttribute("data-image");
+
+      document.getElementById("editModal").classList.remove("hidden");
+      document.getElementById("editModal").classList.add("flex");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.remove("flex");
+      document.getElementById("editModal").classList.add("hidden");
+    }
+  </script>
 </body>
 </html>

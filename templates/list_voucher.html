@@ -132,7 +132,7 @@
         {% if voucher %}
           {% for row in voucher %}
             <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-orange-300 hover:shadow-xl transition">
-              <img src="https://cdn-icons-png.flaticon.com/512/784/784552.png" class="w-full h-40 object-contain p-4" alt="Voucher icon">
+              <img src="{{ row['img'] }}" class="w-full h-40 object-contain p-4" alt="Voucher icon">
               <div class="p-4">
                 <h2 class="text-xl font-semibold text-orange-600">{{ row['name'] }}</h2>
                 <p class="text-gray-600 mt-1">{{ row['descrip'] }}</p>
@@ -150,7 +150,7 @@
         {% if voucher1 %}
           {% for row in voucher1 %}
             <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-orange-300 hover:shadow-xl transition">
-              <img src="https://cdn-icons-png.flaticon.com/512/784/784552.png" class="w-full h-40 object-contain p-4" alt="Voucher icon">
+              <img src="{{ row['img'] }}" class="w-full h-40 object-contain p-4" alt="Voucher icon">
               <div class="p-4">
                 <h2 class="text-xl font-semibold text-orange-600">{{ row['name'] }}</h2>
                 <p class="text-gray-600 mt-1">{{ row['descrip'] }}</p>

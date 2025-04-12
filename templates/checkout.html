@@ -137,7 +137,7 @@
                 <div class="space-y-4">
                 {% for row in cart %}
                     <div class="flex items-center gap-4 border p-3 rounded-md">
-                        <img src="https://images.immediate.co.uk/production/volatile/sites/2/2017/08/meatballpanbake-243bee9.jpg?quality=90&crop=11px,1611px,5026px,4565px&resize=556,505" class="w-16 h-16 object-cover rounded-lg">
+                        <img src="{{ row['img'] }}" class="w-16 h-16 object-cover rounded-lg">
                         <div class="flex-1">
                             <h3 class="font-semibold">{{ loop.index }}. {{ row.name_product }}</h3>
                             <p class="text-sm text-gray-600">SL: {{ row.Quantity }} x {{ row.price }} VND</p>

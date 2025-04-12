@@ -139,7 +139,7 @@
                     <!-- Sản phẩm {{ loop.index }} -->
                     <div class="flex items-center gap-4 border p-4 rounded-lg shadow-sm">
                         <input type="checkbox" name="selected[]" value="{{ row['id'] }}" class="product-checkbox accent-orange-500" data-price="{{ row['price'] }}" checked>
-                        <img src="https://images.immediate.co.uk/production/volatile/sites/2/2017/08/meatballpanbake-243bee9.jpg?quality=90&crop=11px,1611px,5026px,4565px&resize=556,505" alt="Cheesy Pizza" class="w-20 h-20 object-cover rounded-md">
+                        <img src="{{ row['img'] }}" alt="Cheesy Pizza" class="w-20 h-20 object-cover rounded-md">
                         <div class="flex-1">
                             <h3 class="text-lg font-semibold">{{ loop.index }}. {{ row['name_product'] }}</h3>
                             <p class="text-gray-600">{{ row['price'] }}</p>
@@ -215,7 +215,7 @@
                 {% for row in order_history %}
                     <!-- Sản phẩm {{ loop.index }} -->
                     <div class="flex items-center gap-4 border p-4 rounded-lg shadow-sm">
-                        <img src="https://images.immediate.co.uk/production/volatile/sites/2/2017/08/meatballpanbake-243bee9.jpg?quality=90&crop=11px,1611px,5026px,4565px&resize=556,505" alt="Cheesy Pizza" class="w-20 h-20 object-cover rounded-md">
+                        <img src="{{ row['img'] }}" alt="Cheesy Pizza" class="w-20 h-20 object-cover rounded-md">
                         <div class="flex-1">
                             <h3 class="text-lg font-semibold">{{ loop.index }}. {{ row['name_product'] }}</h3>
                             <p class="text-gray-600">{{ row['price'] }}</p>

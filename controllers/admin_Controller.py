@@ -125,6 +125,25 @@ def productsadd():
                  ''')
     return redirect(url_for('admin.products'))
 
+@admin_bp.route('/products/update', methods=['POST'])
+@login_required
+def productsupdate():
+    edit_id = request.form.get('edit_id')
+    name_product = request.form.get('name_product')
+    gia = request.form.get('gia')
+    type_product = request.form.get('type_product')
+    mota = request.form.get('mota')
+    img = request.form.get('img')
+    User.insert(f'''UPDATE products
+                    SET id_typeProduct = {type_product},
+                        name_product = '{name_product}',
+                        price = '{gia}',
+                        description = '{mota}',
+                        img = '{img}'
+                    WHERE id = {edit_id};
+                 ''')
+    return redirect(url_for('admin.products'))
+
 @admin_bp.route('/cart')
 @login_required
 def cart():
