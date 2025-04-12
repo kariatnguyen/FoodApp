@@ -14,7 +14,7 @@
   <header class="fixed top-0 left-0 right-0 bg-orange-500 text-white h-16 flex items-center justify-between px-6 shadow-md z-50">
     <h1 class="text-2xl font-bold">🍱 Food Store Admin</h1>
     <div>
-      <span class="mr-4">Xin chào, Admin</span>
+      <span class="mr-4">Xin chào, Admin {{ session['LogFullnameAdmin'] }}</span>
       <a href="/logout" class="hover:underline"><i class="fas fa-sign-out-alt"></i></a>
     </div>
   </header>
@@ -39,15 +39,15 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-white p-4 rounded-xl shadow text-center">
           <p class="text-lg font-semibold text-gray-600">Sản phẩm</p>
-          <p class="text-2xl font-bold text-orange-500">120</p>
+          <p class="text-2xl font-bold text-orange-500">{{ total_product.total_product }}</p>
         </div>
         <div class="bg-white p-4 rounded-xl shadow text-center">
           <p class="text-lg font-semibold text-gray-600">Đơn hàng</p>
-          <p class="text-2xl font-bold text-orange-500">35</p>
+          <p class="text-2xl font-bold text-orange-500">{{ total_cart.total_cart }}</p>
         </div>
         <div class="bg-white p-4 rounded-xl shadow text-center">
           <p class="text-lg font-semibold text-gray-600">Voucher</p>
-          <p class="text-2xl font-bold text-orange-500">8</p>
+          <p class="text-2xl font-bold text-orange-500">{{ total_voucher.total_voucher }}</p>
         </div>
       </div>
       <!-- Dashboard Content -->
@@ -71,37 +71,38 @@
 
   <script>
     // Data demo doanh thu theo tháng
+    const incomeData = {{ monthly_revenue | tojson }};
     const incomeChart = new Chart(document.getElementById("incomeChart"), {
-      type: 'line',
-      data: {
-        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-        datasets: [{
-          label: "Doanh thu (VND)",
-          data: [12000000, 15000000, 18000000, 20000000, 22000000, 25000000, 28000000, 26000000, 24000000, 23000000, 21000000, 19000000],
-          borderColor: "#f97316",
-          backgroundColor: "rgba(251, 146, 60, 0.2)",
-          fill: true,
-          tension: 0.4
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: {
-            display: true
-          }
+        type: 'line',
+        data: {
+            labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+            datasets: [{
+            label: "Doanh thu (VND)",
+            data: incomeData,
+            borderColor: "#f97316",
+            backgroundColor: "rgba(251, 146, 60, 0.2)",
+            fill: true,
+            tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+            legend: {
+                display: true
+            }
+            }
         }
-      }
     });
 
     // Data demo tỷ lệ đơn hàng
     const orderChart = new Chart(document.getElementById("orderChart"), {
       type: 'doughnut',
       data: {
-        labels: ["Đã đặt", "Đang lấy hàng", "Đang giao", "Đã hủy", "Đã giao xong"],
+        labels: {{ labels | tojson }},
         datasets: [{
           label: "Tỷ lệ đơn",
-          data: [40, 25, 15, 5, 15],
+          data: {{ data | tojson }},
           backgroundColor: [
             "#fb923c",
             "#f59e0b",

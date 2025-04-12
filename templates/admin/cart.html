@@ -13,7 +13,7 @@
 <header class="fixed top-0 left-0 right-0 bg-orange-500 text-white h-16 flex items-center justify-between px-6 shadow-md z-50">
   <h1 class="text-2xl font-bold">🍱 Food Store Admin</h1>
   <div>
-    <span class="mr-4">Xin chào, Admin</span>
+    <span class="mr-4">Xin chào, Admin {{ session['LogFullnameAdmin'] }}</span>
     <a href="/logout" class="hover:underline"><i class="fas fa-sign-out-alt"></i></a>
   </div>
 </header>
@@ -39,28 +39,61 @@
       <table class="min-w-full text-left">
         <thead class="bg-orange-100 text-orange-700">
           <tr>
-            <th class="px-4 py-2">#</th>
-            <th class="px-4 py-2">SL SP</th>
-            <th class="px-4 py-2">SĐT</th>
-            <th class="px-4 py-2">Địa chỉ</th>
-            <th class="px-4 py-2">Đơn giá</th>
-            <th class="px-4 py-2">Thao tác</th>
+            <th class="px-4 py-2 text-center">#</th>
+            <th class="px-4 py-2 text-center">SL SP</th>
+            <th class="px-4 py-2 text-center">Phone number</th>
+            <th class="px-4 py-2 text-center">Address</th>
+            <th class="px-4 py-2 text-center">price</th>
+            <th class="px-4 py-2 text-center">Status</th>
+            <th class="px-4 py-2 text-center">Payment Method</th>
+            <th class="px-4 py-2 text-center">Action</th>
           </tr>
         </thead>
         <tbody class="text-gray-700">
-          <tr class="border-b hover:bg-orange-50">
-            <td class="px-4 py-3">1</td>
-            <td class="px-4 py-3">3</td>
-            <td class="px-4 py-3">0987654321</td>
-            <td class="px-4 py-3">123 Nguyễn Trãi, Hà Nội</td>
-            <td class="px-4 py-3">150,000đ</td>
-            <td class="px-4 py-3 space-x-2">
-              <button onclick="openDetail()" class="text-blue-600 hover:underline"><i class="fas fa-eye mr-1"></i>Xem</button>
-              <button class="text-green-600 hover:underline"><i class="fas fa-check mr-1"></i>Duyệt</button>
-              <button class="text-red-600 hover:underline"><i class="fas fa-times mr-1"></i>Hủy</button>
-            </td>
-          </tr>
-          <!-- Thêm các đơn hàng khác nếu cần -->
+          {% for row in data %}
+            <tr class="border-b hover:bg-orange-50">
+              <td class="px-4 py-3 text-center">{{ loop.index }}</td>
+              <td class="px-4 py-3 text-center">{{ row.total_orderproduct }}</td>
+              <td class="px-4 py-3 text-center">{{ row.phone_number }}</td>
+              <td class="px-4 py-3 text-center">{{ row.address_detail }}</td>
+              <td class="px-4 py-3 text-center">{{ row.final_total }}</td>
+
+              <td class="px-4 py-3 text-center">
+                {% if row.Order_Status == 'depend' %}
+                  <p class="text-yellow-600">Pending Approval</p>
+                {% elif row.Order_Status == 'pickup' %}
+                  <p class="text-blue-600">Waiting for Pickup</p>
+                {% elif row.Order_Status == 'shipping' %}
+                  <p class="text-purple-600">Shipping</p>
+                {% else %}
+                  <p class="text-green-600">Delivered</p>
+                {% endif %}
+              </td>
+
+              <td class="px-4 py-3 text-center">
+                {% if row.pay_method == 'cod' %}
+                  COD
+                {% else %}
+                  Bank
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 space-x-2 text-center">
+                <button onclick="openDetail(this)" data-bill_ids="{{ row.bill_ids }}" class="text-blue-600 hover:underline"></i>View</button>
+                {% if row.Order_Status == 'depend' %}
+                  <a href="/admin/edit-status?id={{ row.bill_ids }}&status={{ row.Order_Status  }}" class="text-green-600 hover:underline"></i>Approve</a>
+                  <a href="/admin/edit-status?id={{ row.bill_ids }}&status=cancel" class="text-red-600 hover:underline"></i>Cancel</a>
+                {% elif row.Order_Status == 'pickup' %}
+                  <a href="/admin/edit-status?id={{ row.bill_ids }}&status={{ row.Order_Status  }}" class="text-green-600 hover:underline"></i>Delivery</a>
+                {% elif row.Order_Status == 'shipping' %}
+                  <a href="/admin/edit-status?id={{ row.bill_ids }}&status={{ row.Order_Status  }}" class="text-green-600 hover:underline"></i>Received</a>
+                {% elif row.Order_Status == 'cancel' %}
+                <p class="text-red-600">Cancel</p>
+                {% else %}
+                  <p class="text-green-600">Successfully Received</p>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
         </tbody>
       </table>
     </div>
@@ -71,30 +104,24 @@
 <div id="detailModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
   <div class="bg-white p-6 rounded-xl w-full max-w-lg shadow-xl">
     <div class="flex justify-between items-center mb-4">
-      <h3 class="text-lg font-semibold text-orange-600">Chi tiết đơn hàng</h3>
+      <h3 class="text-lg font-semibold text-orange-600">Order details</h3>
       <button onclick="closeDetail()" class="text-gray-500 hover:text-gray-800"><i class="fas fa-times"></i></button>
     </div>
     <table class="w-full text-left border">
       <thead class="bg-orange-100 text-orange-700">
         <tr>
           <th class="px-4 py-2">#</th>
-          <th class="px-4 py-2">Tên sản phẩm</th>
-          <th class="px-4 py-2">Số lượng</th>
-          <th class="px-4 py-2">Giá</th>
+          <th class="px-4 py-2">Product Name</th>
+          <th class="px-4 py-2">Quantity</th>
+          <th class="px-4 py-2">Price</th>
         </tr>
       </thead>
       <tbody class="text-gray-700">
         <tr class="border-t">
-          <td class="px-4 py-2">1</td>
-          <td class="px-4 py-2">Gà rán cay</td>
-          <td class="px-4 py-2">1</td>
-          <td class="px-4 py-2">50,000đ</td>
-        </tr>
-        <tr class="border-t">
-          <td class="px-4 py-2">2</td>
-          <td class="px-4 py-2">Mì xào bò</td>
-          <td class="px-4 py-2">2</td>
-          <td class="px-4 py-2">100,000đ</td>
+          <td class="px-4 py-2"></td>
+          <td class="px-4 py-2"></td>
+          <td class="px-4 py-2"></td>
+          <td class="px-4 py-2">0,000đ</td>
         </tr>
       </tbody>
     </table>
@@ -103,9 +130,39 @@
 
 <!-- Script modal -->
 <script>
-  function openDetail() {
-    document.getElementById("detailModal").classList.remove("hidden");
-    document.getElementById("detailModal").classList.add("flex");
+
+  function openDetail(button) {
+    const bill_ids = button.getAttribute('data-bill_ids');
+
+    fetch(`/admin/informationOrder_Product`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ bill_ids: bill_ids })
+    })
+    .then(response => response.json())
+    .then(data => {
+      const tbody = document.querySelector("#detailModal tbody");
+      tbody.innerHTML = '';
+
+      data.forEach((item, index) => {
+        const row = `
+          <tr class="border-t">
+            <td class="px-4 py-2">${index + 1}</td>
+            <td class="px-4 py-2">${item.name_product}</td>
+            <td class="px-4 py-2">${item.quantity}</td>
+            <td class="px-4 py-2">${Number(item.price).toLocaleString()}đ</td>
+          </tr>`;
+        tbody.innerHTML += row;
+      });
+
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.getElementById("detailModal").classList.add("flex");
+    })
+    .catch(error => {
+      console.error('Lỗi:', error);
+    });
   }
 
   function closeDetail() {

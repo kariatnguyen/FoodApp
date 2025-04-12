@@ -249,8 +249,8 @@ def addcart():
     else:
         # Nếu chưa có thì thêm mới với số lượng là 1
         User.insert(f"""
-            INSERT INTO bill(id_product, id_account, Order_Status, sale_voucher, type_voucher, fullname, phone_number, address_detail, Quantity) 
-            VALUES ('{id_product}', '{id_account}', 'cart', '', '', '{session.get('LogFullname')}', '', '', 1)
+            INSERT INTO bill(id_product, id_account, Order_Status, sale_voucher, type_voucher, fullname, phone_number, address_detail, Quantity, create_day) 
+            VALUES ('{id_product}', '{id_account}', 'cart', '', '', '{session.get('LogFullname')}', '', '', 1, '{datetime.datetime.now()}')
         """)
 
     return redirect(url_for('user.products'))
