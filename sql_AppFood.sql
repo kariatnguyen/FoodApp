@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th4 11, 2025 lúc 04:40 AM
+-- Thời gian đã tạo: Th4 12, 2025 lúc 10:04 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.2.12
 
@@ -42,7 +42,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `fullname`, `email`, `password`, `img`, `phone_number`, `type_account`) VALUES
-(1, 'Nguyen Van A', '2', '2', 'img1.jpg', '0912345678', 0),
+(1, 'Nguyen Van Hoan', '2', '2', 'img1.jpg', '0912345678', 0),
 (2, 'Nguyễn Văn Hoan', '1', '1', 'img2.jpg', '0923456789', 1),
 (3, 'Le Van C', '20214044@eaut.edu.vn', '1', 'img3.jpg', '0934567890', 1),
 (4, 'Pham Thi D', 'd@gmail.com', 'pass321', 'img4.jpg', '0945678901', 1),
@@ -88,7 +88,7 @@ CREATE TABLE `address` (
 --
 
 INSERT INTO `address` (`id`, `id_account`, `detail`, `phone_number`) VALUES
-(1, 1, '123 Street, Hanoi', '0912345678'),
+(1, 1, '123 Street, Hanoi1', '0912345678'),
 (2, 2, '456 Road, HCM', '0923456789'),
 (3, 3, '789 Avenue, Da Nang', '0934567890'),
 (4, 4, '101 Street, Hue', '0945678901'),
@@ -111,20 +111,21 @@ CREATE TABLE `bill` (
   `fullname` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci DEFAULT NULL,
   `phone_number` char(20) DEFAULT NULL,
   `address_detail` text DEFAULT NULL,
-  `pay_method` char(11) NOT NULL
+  `pay_method` char(11) NOT NULL,
+  `create_day` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `bill`
 --
 
-INSERT INTO `bill` (`id`, `id_product`, `id_account`, `Quantity`, `code`, `Order_Status`, `sale_voucher`, `fullname`, `phone_number`, `address_detail`, `pay_method`) VALUES
-(1, 1, 2, 1, 'VN28', 'pickup', '10000', 'Nguyen Van Hoan', '0932295521', 'ads', 'bank'),
-(2, 2, 2, 3, 'Account:2_ Datetime:2025-04-11 08:35:36', 'pickup', '50000', 'Văn Hoan Nguyễn', '0944695263', 'ads1', 'bank'),
-(3, 3, 2, 1, 'Account:2_ Datetime:2025-04-11 08:35:36', 'pickup', '50000', 'Văn Hoan Nguyễn', '0944695263', 'ads1', 'bank'),
-(4, 4, 2, 4, 'Account:2_ Datetime:2025-04-11 08:35:36', 'pickup', '50000', 'Văn Hoan Nguyễn', '0944695263', 'ads1', 'bank'),
-(5, 5, 2, 1, 'Account:2_ Datetime:2025-04-11 08:35:36', 'pickup', '50000', 'Văn Hoan Nguyễn', '0944695263', 'ads1', 'bank'),
-(6, 6, 2, 2, '', 'cart', '', 'Nguyễn Văn Hoan', '', '', '0');
+INSERT INTO `bill` (`id`, `id_product`, `id_account`, `Quantity`, `code`, `Order_Status`, `sale_voucher`, `fullname`, `phone_number`, `address_detail`, `pay_method`, `create_day`) VALUES
+(1, 1, 2, 1, 'VN28', 'pickup', '10000', 'Nguyen Van Hoan', '0932295521', 'ads', 'bank', '2025-04-11 10:27:02'),
+(2, 2, 2, 3, 'Account:2_ Datetime:2025-03-11 10:27:02', 'shipping', '50000', 'Văn Hoan Nguyễn', '0944695263', 'ads1', 'bank', '2025-03-11 10:27:02'),
+(3, 3, 2, 1, 'Account:2_ Datetime:2025-04-11 08:35:36', 'shipping', '50000', 'Văn Hoan Nguyễn', '0944695263', 'ads1', 'bank', '2025-04-11 10:27:02'),
+(4, 4, 2, 4, 'Account:2_ Datetime:2025-04-11 08:35:36', 'shipping', '50000', 'Văn Hoan Nguyễn', '0944695263', 'ads1', 'bank', '2025-04-11 10:27:02'),
+(5, 5, 2, 4, 'Account:2_ Datetime:2025-05-11 10:27:02', 'shipping', '50000', 'Văn Hoan Nguyễn', '0944695263', 'ads1', 'bank', '2025-05-11 10:27:02'),
+(6, 6, 2, 2, '', 'cart', '', 'Nguyễn Văn Hoan', '', '', '0', '2025-04-11 10:27:02');
 
 -- --------------------------------------------------------
 
@@ -148,12 +149,13 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`id`, `id_account`, `id_typeProduct`, `name_product`, `price`, `description`, `img`, `status`) VALUES
-(1, 1, 1, 'Pizza Hải Sản', '30000', 'Pizza hải sản phô mai béo ngậy', 'pizza_hai_san.jpg', 'Active'),
-(2, 1, 2, 'Burger Bò Nướng', '30000', 'Burger bò nướng sốt đặc biệt', 'burger_bo.jpg', 'Active'),
-(3, 1, 3, 'Sushi Cá Hồi', '30000', 'Sushi tươi với cá hồi nhập khẩu', 'sushi_ca_hoi.jpg', 'Active'),
-(4, 1, 4, 'Spaghetti Bolognese', '30000', 'Mỳ Ý sốt bò băm đặc trưng', 'pasta_bolognese.jpg', 'Active'),
-(5, 1, 5, 'Salad Trộn Rau Củ', '30000', 'Salad tươi mát với sốt mè rang', 'salad_rau_cu.jpg', 'Active'),
-(6, 1, 6, 'Bánh Mousse Chocolate', '30000', 'Bánh mousse mềm mịn vị chocolate', 'dessert_mousse.jpg', 'Active');
+(1, 1, 1, 'Pizza Hải Sản', '30000', 'Pizza hải sản phô mai béo ngậy', 'https://cdn0104.cdn4s.com/media/ga-ran-chien-gamanhhoachvantrung-com.jpg', 'Active'),
+(2, 1, 2, 'Burger Bò Nướng', '30000', 'Burger bò nướng sốt đặc biệt', 'https://cdn0104.cdn4s.com/media/ga-ran-chien-gamanhhoachvantrung-com.jpg', 'Active'),
+(3, 1, 3, 'Sushi Cá Hồi', '30000', 'Sushi tươi với cá hồi nhập khẩu', 'https://cdn0104.cdn4s.com/media/ga-ran-chien-gamanhhoachvantrung-com.jpg', 'Active'),
+(4, 1, 4, 'Spaghetti Bolognese', '30000', 'Mỳ Ý sốt bò băm đặc trưng', 'https://cdn0104.cdn4s.com/media/ga-ran-chien-gamanhhoachvantrung-com.jpg', 'Active'),
+(5, 1, 5, 'Salad Trộn Rau Củ', '30000', 'Salad tươi mát với sốt mè rang', 'https://cdn0104.cdn4s.com/media/ga-ran-chien-gamanhhoachvantrung-com.jpg', 'Active'),
+(6, 1, 6, 'Bánh Mousse Chocolate', '30000', 'Bánh mousse mềm mịn vị chocolate', 'https://cdn0104.cdn4s.com/media/ga-ran-chien-gamanhhoachvantrung-com.jpg', 'Active'),
+(7, 1, 1, 'Gà Mạnh Hoạch', '100000', 'Gà Mạnh Hoạch', 'https://cdn0104.cdn4s.com/media/ga-ran-chien-gamanhhoachvantrung-com.jpg', 'Active');
 
 -- --------------------------------------------------------
 
@@ -201,9 +203,9 @@ CREATE TABLE `voucher` (
 --
 
 INSERT INTO `voucher` (`id`, `sale`, `start_time`, `end_time`, `status`, `name`, `descrip`, `img`) VALUES
-(1, '10000', '2025-04-01 00:00:00', '2025-04-30 00:00:00', 'Active', 'Giảm 10000đ', 'Giảm 10000đ cho tất cả các loại sản phẩm', ''),
-(2, '20000', '2025-04-01 00:00:00', '2025-04-30 00:00:00', 'Active', 'Giảm 20000đ', 'Giảm 20000đ cho tất cả các loại sản phẩm', ''),
-(3, '50000', '2025-04-01 00:00:00', '2025-04-30 00:00:00', 'Active', 'Giảm 50000đ', 'Giảm 50000đ cho tất cả các loại sản phẩm', '');
+(1, '1000', '2025-04-01 00:00:00', '2025-04-30 00:00:00', 'Active', 'Giảm 10000đ', 'Giảm 10000đ cho tất cả các loại sản phẩm', 'https://images.immediate.co.uk/production/volatile/sites/2/2017/08/meatballpanbake-243bee9.jpg?quality=90&crop=11px,1611px,5026px,4565px&resize=556,505'),
+(2, '20000', '2025-04-01 00:00:00', '2025-04-30 00:00:00', 'Active', 'Giảm 20000đ', 'Giảm 20000đ cho tất cả các loại sản phẩm', 'https://images.immediate.co.uk/production/volatile/sites/2/2017/08/meatballpanbake-243bee9.jpg?quality=90&crop=11px,1611px,5026px,4565px&resize=556,505'),
+(3, '50000', '2025-04-01 00:00:00', '2025-04-30 00:00:00', 'Active', 'Giảm 50000đ', 'Giảm 50000đ cho tất cả các loại sản phẩm', 'https://images.immediate.co.uk/production/volatile/sites/2/2017/08/meatballpanbake-243bee9.jpg?quality=90&crop=11px,1611px,5026px,4565px&resize=556,505');
 
 --
 -- Chỉ mục cho các bảng đã đổ
@@ -290,13 +292,13 @@ ALTER TABLE `bill`
 -- AUTO_INCREMENT cho bảng `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT cho bảng `type_product`
 --
 ALTER TABLE `type_product`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT cho bảng `voucher`
