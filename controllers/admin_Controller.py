@@ -82,7 +82,30 @@ def index():
     # Tạo dữ liệu gọn cho JS
     labels = list(status_labels.values())  # ["Đã đặt", "Đang lấy hàng",...]
     data = [order_counts[key] for key in status_labels]  # [1, 5, 0, 0, 0]
-    return render_template('admin/index.html', total_product=total_product, total_cart=total_cart, total_voucher=total_voucher, monthly_revenue=monthly_revenue, labels=labels, data=data)
+    order_stats = {
+        "placed": order_counts.get("depend", 0),
+        "delivering": order_counts.get("shipping", 0),
+        "canceled": order_counts.get("cancelled", 0)
+    }
+
+    return render_template('admin/index.html', total_product=total_product, total_cart=total_cart, total_voucher=total_voucher, monthly_revenue=monthly_revenue, labels=labels, data=data, order_stats=order_stats)
+
+@admin_bp.route('/deletevoucher', methods=['GET'])
+@login_required
+def delete_voucher():
+    voucher_id = request.args.get('id')
+
+    # Nếu không có id thì quay lại danh sách
+    if not voucher_id:
+        return redirect(url_for('admin.voucher'))
+
+    # Xóa ở bảng voucher
+    User.insert(f"DELETE FROM voucher WHERE id = {voucher_id}")
+
+    # Nếu có bảng liên kết (account_to_voucher), xóa luôn để tránh lỗi FK
+    User.insert(f"DELETE FROM account_to_voucher WHERE id_voucher = {voucher_id}")
+
+    return redirect(url_for('admin.voucher'))
 
 @admin_bp.route('/dashboard')
 @login_required
@@ -242,18 +265,40 @@ def voucher():
 @admin_bp.route('/update-voucher', methods=['POST'])
 @login_required
 def update_voucher():
-    voucherId = request.form.get('voucherId')
-    voucherName = request.form.get('voucherName')
-    voucherDiscount = request.form.get('voucherDiscount')
-    voucherStart = request.form.get('voucherStart')
-    voucherEnd = request.form.get('voucherEnd')
-    voucherDesc = request.form.get('voucherDesc')
-    voucherImage = request.form.get('voucherImage')
-    if request.form.get('voucherId'):
-        User.update(f"UPDATE voucher SET sale = {voucherDiscount}, start_time = {voucherStart}, end_time = {voucherEnd}, descrip = {voucherDesc}, name = {voucherName}, img = {voucherImage} WHERE id = {voucherId};")
-    else: 
-        User.insert(f"""
-            INSERT INTO voucher (name, sale, start_time, end_time, descrip, img, status)
-            VALUES ('{voucherName}', {voucherDiscount}, '{voucherStart}', '{voucherEnd}', '{voucherDesc}', '{voucherImage}', 'Active');
-        """)
-    return render_template('admin/voucher.html')
+    voucher_id = request.form.get('voucherId').strip()
+    name = request.form.get('voucherName').strip()
+    discount = request.form.get('voucherDiscount').strip()
+    start = request.form.get('voucherStart').strip()
+    end = request.form.get('voucherEnd').strip()
+    desc = request.form.get('voucherDesc').strip()
+    image = request.form.get('voucherImage').strip()
+
+    print(f"Voucher ID: {voucher_id}, Name: {name}, Discount: {discount}, Start: {start}, End: {end}, Desc: {desc}, Image: {image}")
+
+    status = 'Active'
+
+    # Insert
+    if voucher_id == "":
+        sql = f"""
+            INSERT INTO voucher(name, sale, start_time, end_time, status, descrip, img)
+            VALUES ('{name}', '{discount}', '{start}', '{end}', '{status}', '{desc}', '{image}');
+        """
+        User.fetch_all(sql)
+    else:
+        # Update
+        sql = f"""
+            UPDATE voucher
+            SET 
+                name = '{name}',
+                sale = '{discount}',
+                start_time = '{start}',
+                end_time = '{end}',
+                status = '{status}',
+                descrip = '{desc}',
+                img = '{image}'
+            WHERE id = {voucher_id};
+        """
+        User.update(sql)
+
+    return redirect("/admin/voucher")
+

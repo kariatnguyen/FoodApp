@@ -50,6 +50,21 @@
           <p class="text-2xl font-bold text-orange-500">{{ total_voucher.total_voucher }}</p>
         </div>
       </div>
+      <h2 class="text-2xl font-semibold text-orange-600 mb-4">Order statistics</h2>
+      <!-- Tạo phần hiển thị thống kê đơn hàng: đã đặt đang giao hủy đơn-->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="bg-white p-4 rounded-xl shadow text-center">
+          <p class="text-lg font-semibold text-gray-600">Đã đặt</p>
+          <p class="text-2xl font-bold text-orange-500">{{ order_stats.placed }}</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow text-center">
+          <p class="text-lg font-semibold text-gray-600">Đang giao</p>
+          <p class="text-2xl font-bold text-orange-500">{{ order_stats.delivering }}</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow text-center">
+          <p class="text-lg font-semibold text-gray-600">Hủy đơn</p>
+          <p class="text-2xl font-bold text-orange-500">{{ order_stats.canceled }}</p>
+        </div>
       <!-- Dashboard Content -->
   <div class="p-6">
     <h2 class="text-2xl font-semibold text-orange-600 mb-6">Biểu đồ doanh thu & đơn hàng</h2>

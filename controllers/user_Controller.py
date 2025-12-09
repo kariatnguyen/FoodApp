@@ -229,31 +229,66 @@ def contact():
 @user_bp.route('/addcart', methods=['GET'])
 @login_required
 def addcart():
-    id_product = request.args.get('id')
+    id_product = request.args.get('id', type=int)
     id_account = session.get('LogIdUser')
 
-    # Kiểm tra sản phẩm đã có trong giỏ chưa
+    if not id_product or not id_account:
+        return redirect(url_for('user.products'))
+
+    # Kiểm tra đã có trong giỏ chưa
     count = User.fetch_one(f"""
-        SELECT COUNT(id) as count1, Quantity 
+        SELECT COUNT(id) as count1 
         FROM bill 
-        WHERE id_account = '{id_account}' AND id_product = {id_product} AND Order_Status = 'cart'
+        WHERE id_account = '{id_account}' 
+        AND id_product = {id_product} 
+        AND Order_Status = 'cart'
     """)
 
-    if int(count['count1']) >= 1:
-        # Nếu đã có thì tăng số lượng lên 1
+    # Nếu đã có → tăng số lượng
+    if count and int(count["count1"]) >= 1:
         User.insert(f"""
             UPDATE bill 
-            SET Quantity = Quantity + 1 
-            WHERE id_account = '{id_account}' AND id_product = {id_product} AND Order_Status = 'cart'
+            SET Quantity = Quantity + 1
+            WHERE id_account = '{id_account}'
+            AND id_product = {id_product}
+            AND Order_Status = 'cart'
         """)
     else:
-        # Nếu chưa có thì thêm mới với số lượng là 1
+        # Nếu chưa có → thêm mới
+        now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        fullname = session.get("LogFullname", "")
+        code = f"ACC{id_account}_{now.replace(' ', '_')}"
+
         User.insert(f"""
-            INSERT INTO bill(id_product, id_account, Order_Status, sale_voucher, type_voucher, fullname, phone_number, address_detail, Quantity, create_day) 
-            VALUES ('{id_product}', '{id_account}', 'cart', '', '', '{session.get('LogFullname')}', '', '', 1, '{datetime.datetime.now()}')
+            INSERT INTO bill(
+                id_product, id_account, Quantity, code,
+                Order_Status, sale_voucher, fullname,
+                phone_number, address_detail, pay_method, create_day
+            ) VALUES (
+                '{id_product}', '{id_account}', 1, '{code}',
+                'cart', '', '{fullname}',
+                '', '', 'cash', '{now}'
+            )
         """)
 
-    return redirect(url_for('user.products'))
+    return redirect(url_for("user.products"))
+
+@user_bp.route('/delete-cart', methods=['GET'])
+@login_required
+def delete_cart():
+    id_cart = request.args.get('id')
+    id_account = session.get('LogIdUser')
+
+    if not id_cart:
+        return redirect(url_for('user.cart'))
+
+    # Xóa sản phẩm chỉ thuộc về user đang login
+    User.insert(f"""
+        DELETE FROM bill 
+        WHERE id = {id_cart} AND id_account = '{id_account}' AND Order_Status = 'cart'
+    """)
+
+    return redirect(url_for('user.cart'))
 
 
 # Products
@@ -270,6 +305,22 @@ def search():
    total_cart = 9 if total_cart >= 9 else total_cart
 
    products = User.fetch_all(f"SELECT * FROM `products` WHERE id_typeProduct = {type_product}")
+   return render_template("fullproduct.html" , type_product=type_products, total_cart=total_cart, products=products)
+
+#search product by name with form
+@user_bp.route('/search-name', methods=['POST'])
+def search_name():
+   search_query = request.form.get('search_query', '')
+   type_products = User.fetch_all("SELECT * FROM `type_product` LIMIT 10")
+
+   total_cart_data = User.fetch_one(
+      f"SELECT COUNT(Order_Status) AS total_cart FROM bill WHERE Order_Status='cart' AND id_account='{session.get('LogIdUser')}'"
+   )
+
+   total_cart = total_cart_data['total_cart'] if total_cart_data else 0
+   total_cart = 9 if total_cart >= 9 else total_cart
+
+   products = User.fetch_all(f"SELECT * FROM `products` WHERE name_product LIKE '%{search_query}%'")
    return render_template("fullproduct.html" , type_product=type_products, total_cart=total_cart, products=products)
 
 # Products
@@ -342,6 +393,95 @@ def Checkout():
    codeMethod = "Account:" + str(session.get('LogIdUser')) + "_ Datetime:" + datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
    print(codeMethod)
    return render_template("checkout.html", total_cart=total_cart, cart=cart, voucher=voucher, codeMethod=codeMethod)
+
+@user_bp.route('/buy-now')
+@login_required
+def buy_now():
+
+    id_product = request.args.get("id")
+    if not id_product:
+        return redirect("/cart")
+
+    id_account = session.get("LogIdUser")
+
+    # 1. Kiểm tra sản phẩm đã nằm trong bill chưa
+    bill_item = User.fetch_one(f"""
+        SELECT * FROM bill 
+        WHERE id_product = '{id_product}'
+        AND id_account = '{id_account}'
+        AND Order_Status = 'cart'
+        LIMIT 1
+    """)
+
+    # 2. Nếu chưa có -> tạo mới
+    if not bill_item:
+        User.insert(f"""
+            INSERT INTO bill (id_product, id_account, Quantity, Order_Status)
+            VALUES ('{id_product}', '{id_account}', 1, 'cart')
+        """)
+
+        # lấy lại bill vừa tạo
+        bill_item = User.fetch_one(f"""
+            SELECT * FROM bill 
+            WHERE id_product = '{id_product}'
+            AND id_account = '{id_account}'
+            AND Order_Status = 'cart'
+            ORDER BY id DESC
+            LIMIT 1
+        """)
+
+    else:
+        # 3. Nếu đã có -> reset quantity về 1
+        User.update(f"""
+            UPDATE bill 
+            SET Quantity = 1
+            WHERE id = '{bill_item['id']}'
+        """)
+
+    # 4. Redirect sang checkout 1 sản phẩm duy nhất
+    return redirect(f"/checkout-buy-now?id={bill_item['id']}")
+
+@user_bp.route('/checkout-buy-now')
+@login_required
+def checkout_buy_now():
+
+    bill_id = request.args.get("id")
+    id_account = session.get("LogIdUser")
+
+    # đếm item trong giỏ để hiển thị trên navbar
+    total_cart_data = User.fetch_one(
+        f"SELECT COUNT(*) AS total_cart FROM bill WHERE Order_Status='cart' AND id_account='{id_account}'"
+    )
+
+    total_cart = total_cart_data['total_cart'] if total_cart_data else 0
+    total_cart = 9 if total_cart >= 9 else total_cart
+
+    # lấy sản phẩm duy nhất để checkout
+    cart = User.fetch_all(f"""
+        SELECT b.*, p.price, p.name_product, p.img
+        FROM bill b
+        JOIN products p ON b.id_product = p.id
+        WHERE b.id = '{bill_id}'
+        AND b.id_account = '{id_account}'
+    """)
+
+    # lấy danh sách voucher
+    voucher = User.fetch_all(f"""
+        SELECT v.*
+        FROM voucher v
+        JOIN account_to_voucher av ON v.id = av.id_voucher
+        WHERE av.id_account = '{id_account}'
+        AND v.status = 'Active'
+        AND v.end_time >= NOW()
+    """)
+
+    codeMethod = "Account:" + str(id_account) + "_ Datetime:" + datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    return render_template("checkout.html", 
+                           total_cart=total_cart, 
+                           cart=cart, 
+                           voucher=voucher, 
+                           codeMethod=codeMethod)
 
 
 # Checkout

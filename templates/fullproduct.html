@@ -92,7 +92,22 @@
     <!-- Header -->
     <header class="bg-orange-500 text-white p-4 flex justify-between items-center">
         <h1 class="text-2xl font-bold">Food Store</h1>
-        <input type="text" placeholder="Search..." class="p-2 rounded-lg text-black" style="width: 25rem;">
+        <form action="/search-name" method="POST" class="flex items-center gap-2">
+            <input 
+                type="text" 
+                name="search_query"
+                placeholder="Search..." 
+                class="p-2 rounded-lg text-black"
+                style="width: 25rem;"
+            >
+
+            <button 
+                type="submit"
+                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+                Search
+            </button>
+        </form>
         <nav>
             <ul class="flex space-x-4">
                 <li><a href="{{ url_for('user.index') }}" class="hover:underline">Home</a></li>
@@ -181,8 +196,10 @@
                     <div class="mt-2 flex justify-between items-center">
                         <span class="text-orange-500 font-bold text-base">{{ row['price'] }}</span>
                         <div class="flex gap-1">
-                            <a href="/addcart?id={{ row['id'] }}" class="inline-block bg-orange-500 text-white text-xs px-2 py-1 rounded-lg">Add Cart</a>
-                            <a href="/buynow?id={{ row['id'] }}" class="inline-block bg-red-500 text-white text-xs px-2 py-1 rounded-lg">Buy</a>                            
+                            <a href="{{ url_for('user.addcart', id=row['id']) }}" class="inline-block bg-orange-500 text-white text-xs px-2 py-1 rounded-lg">
+                                Add Cart
+                            </a>
+                            <a href="/buy-now?id={{ row['id'] }}" class="inline-block bg-red-500 text-white text-xs px-2 py-1 rounded-lg">Buy</a>                            
                         </div>
                     </div>
                 </div>
